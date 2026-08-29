@@ -73,6 +73,9 @@ function leerCorreo(pagina) {
     intentosTexto: num(p['Intentos texto']) || 0,
     intentosImagen: num(p['Intentos imagen']) || 0,
     idCampana: rich(p['ID campaña Klaviyo']),
+    feedbackGeneral: rich(p['Feedback general']),
+    enviarA: (p['Enviar a']?.multi_select || []).map(o => o.name),
+    noEnviarA: (p['No enviar a']?.multi_select || []).map(o => o.name),
   };
 }
 
@@ -305,6 +308,17 @@ async function subirAKlaviyo(correo) {
     plantilla.texto(datos)
   );
 
+  // Audiencia elegida en Notion para este correo; si no elegiste ninguna, va a
+  // la lista general del .env.
+  const incluidos = await klaviyo.idsDeAudiencias(correo.enviarA);
+  const excluidos = await klaviyo.idsDeAudiencias(correo.noEnviarA);
+  if (correo.enviarA.length) log(`    enviar a: ${correo.enviarA.join(', ')}`);
+  if (correo.noEnviarA.length) log(`    excluir:  ${correo.noEnviarA.join(', ')}`);
+  if (correo.enviarA.length && !incluidos.length) {
+    log('    ! No reconocí esas audiencias en Klaviyo. Corré: node sync-audiencias.js');
+    return;
+  }
+
   const { campaignId, messageId } = await klaviyo.crearCampana({
     nombre: correo.nombre.slice(0, 100),
     listaId: KLAVIYO.listId,
@@ -313,6 +327,8 @@ async function subirAKlaviyo(correo) {
     remitenteNombre: MARCA.remitente,
     remitenteEmail: process.env.KLAVIYO_FROM_EMAIL,
     datetimeLocal: correo.fecha,
+    incluidos,
+    excluidos,
   });
 
   await klaviyo.asignarTemplate(messageId, templateId);
@@ -408,6 +424,100 @@ Mantené la estructura de redacción asignada y el objetivo. Cambiá lo que haga
   log(`    → "${S.BORRADOR}" reescrito`);
 }
 
+// --- paso: ajustar (correcciones que no son ni de texto ni de imagen) -------
+
+/**
+ * Para todo lo que no encaja en "rehacer texto" ni "rehacer imagen": el asunto
+ * no pega con la foto, el botón dice algo que no corresponde, la tipografía,
+ * los espaciados. Se lee el comentario, se decide a qué parte apunta, y se
+ * encamina solo. Lo de maquetación queda anotado para tocar la plantilla.
+ */
+async function ajustarCorreo(correo) {
+  if (!correo.feedbackGeneral) {
+    const motivo = 'Escribí en "Feedback general" qué querés cambiar y volvé a mover la tarjeta.';
+    log(`  ${correo.asunto}: ${motivo}`);
+    if (!DRY) {
+      await updatePage(correo.id, { 'Status': N.sel(S.BORRADOR) });
+      await bloques(correo.id, [{
+        object: 'block', type: 'callout',
+        callout: { icon: { type: 'emoji', emoji: '⚠️' }, rich_text: [{ text: { content: motivo } }] },
+      }]);
+    }
+    return;
+  }
+
+  log(`  ${correo.asunto}`);
+  log(`    "${correo.feedbackGeneral.slice(0, 80)}"`);
+  if (DRY) return;
+
+  const { datos } = await json({
+    maxTokens: 3000,
+    schema: {
+      type: 'object', additionalProperties: false,
+      required: ['destino', 'resumen'],
+      properties: {
+        destino: {
+          type: 'string',
+          enum: ['texto', 'imagen', 'maquetacion'],
+          description: 'texto = redacción, asunto o llamado a la acción. imagen = la foto. ' +
+                       'maquetacion = tipografía, colores, tamaños, espaciados u orden de los bloques.',
+        },
+        resumen: { type: 'string', description: 'La corrección en una frase, en imperativo.' },
+      },
+    },
+    prompt: `Un correo de ISYRA recibió esta corrección:
+
+"${correo.feedbackGeneral}"
+
+Contexto — asunto: "${correo.asunto}", producto: ${correo.producto || 'ninguno'}.
+
+¿A qué parte apunta? Si habla de lo que dice el correo (palabras, asunto, botón), es "texto".
+Si habla de la foto, es "imagen". Si habla de cómo se ve el correo en sí (letra, colores,
+tamaños, separaciones, orden de los bloques), es "maquetacion".`,
+  });
+
+  // Si ya había una campaña subida, se borra: se va a rehacer.
+  if (correo.idCampana && datos.destino !== 'maquetacion') {
+    try {
+      await klaviyo.borrarCampana(correo.idCampana);
+      log('    borré el borrador anterior en Klaviyo');
+    } catch (e) {
+      log(`    (no pude borrar la campaña anterior: ${e.message})`);
+    }
+  }
+
+  if (datos.destino === 'maquetacion') {
+    // Esto toca la plantilla, no un correo suelto: se anota y se avisa.
+    learnings.agregar('formato', datos.resumen, correo.asunto.slice(0, 50));
+    await learnings.respaldar('formato');
+    await updatePage(correo.id, {
+      'Status': N.sel(correo.idCampana ? S.PROGRAMADO : S.POR_SUBIR),
+      'Feedback general': N.txt(''),
+    });
+    await bloques(correo.id, [{
+      object: 'block', type: 'callout',
+      callout: {
+        icon: { type: 'emoji', emoji: '🎨' },
+        rich_text: [{ text: { content:
+          `Anotado como cambio de diseño: "${datos.resumen}". Esto afecta a la plantilla de ` +
+          `todos los correos, así que no lo cambia el robot solo — queda registrado para aplicarlo.` } }],
+      },
+    }]);
+    log(`    → es de maquetación. Anotado: "${datos.resumen}"`);
+    return;
+  }
+
+  const esTexto = datos.destino === 'texto';
+  const campo = esTexto ? 'Feedback texto' : 'Feedback imagen';
+  await updatePage(correo.id, {
+    'Status': N.sel(esTexto ? S.REHACER_TEXTO : S.REHACER_IMAGEN),
+    [campo]: N.txt(datos.resumen),
+    'Feedback general': N.txt(''),
+    ...(esTexto ? {} : { 'ID campaña Klaviyo': N.txt('') }),
+  });
+  log(`    → lo mando a rehacer ${esTexto ? 'el texto' : 'la imagen'}: "${datos.resumen}"`);
+}
+
 // --- main -------------------------------------------------------------------
 
 const ACCIONES = [
@@ -416,6 +526,7 @@ const ACCIONES = [
   { status: S.CREAR_HTML,     fn: armarHtml },
   { status: S.POR_SUBIR,      fn: subirAKlaviyo },
   { status: S.REHACER_TEXTO,  fn: rehacerTexto },
+  { status: S.AJUSTAR,        fn: ajustarCorreo },
 ];
 
 async function main() {

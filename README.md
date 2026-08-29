@@ -21,7 +21,19 @@ Todo pasa en la base **📧 Calendario de Emails MX** de Notion.
 | `5 · Código creado / Por subir` | El HTML está listo | Revisalo si querés → pasalo a `5` tal cual para que suba a Klaviyo |
 | `6 · Subido / Programado` | Campaña en **borrador** en Klaviyo | Entrá a Klaviyo, revisá y **apretá enviar** |
 | `7 · Enviado` | Ya salió | Nada: las métricas se llenan solas |
+| `↩ Ajustar correo` | Para lo que no es ni texto ni imagen | Escribí en **Feedback general** y movela acá. El robot decide sola si toca el texto, la foto o la plantilla |
 | `⏸ Pausado` | Falló 3 veces seguidas | Mirá qué pasa y arreglalo a mano |
+
+### A quién se le envía cada correo
+
+Cada fila tiene **Enviar a** y **No enviar a**, con tus listas y segmentos de
+Klaviyo como opciones. Si los dejás vacíos, va a la lista general.
+
+Ejemplo: un correo de reactivación tiene sentido mandarlo solo a *Clientes ISYRA
+(1 pedido)*; uno de primera compra, a los que todavía no compraron.
+
+Cuando crees una lista o segmento nuevo en Klaviyo, corré `node sync-audiencias.js`
+para que aparezca en Notion.
 
 **Lo importante:** cada vez que escribís un feedback, no se usa solo para ese
 correo. Se guarda en `learnings/` y entra en **todos** los correos siguientes.

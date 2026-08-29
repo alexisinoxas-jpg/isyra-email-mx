@@ -31,6 +31,7 @@ const S = {
   ENVIADO:        '7 · Enviado',
   REHACER_TEXTO:  '↩ Rehacer texto',
   REHACER_IMAGEN: '↩ Rehacer imagen',
+  AJUSTAR:        '↩ Ajustar correo',
   PAUSADO:        '⏸ Pausado / Revisar a mano',
 };
 
@@ -44,6 +45,7 @@ const COLOR_STATUS = {
   [S.ENVIADO]: 'gray',
   [S.REHACER_TEXTO]: 'red',
   [S.REHACER_IMAGEN]: 'red',
+  [S.AJUSTAR]: 'orange',
   [S.PAUSADO]: 'brown',
 };
 

@@ -16,15 +16,21 @@ const { MARCA, IMAGEN } = require('../config');
 
 const ANCHO = 600;
 
+// Sacados de isyra.com.mx: la tienda usa Poppins y #EF4A65 como acento.
 const COLOR = {
   fondo: '#F4F1EA',
   papel: '#FFFFFF',
   texto: '#2E2A26',
   suave: '#6B635B',
-  boton: '#2E2A26',
+  boton: '#EF4A65',        // el coral de la marca
   botonTexto: '#FFFFFF',
   borde: '#E5DFD5',
 };
+
+// Poppins es una fuente web: Apple Mail y algunos otros la cargan, pero Gmail
+// y Outlook la ignoran y usan la de reserva. Por eso la pila termina en fuentes
+// de sistema con forma parecida, para que el correo se vea bien en todos.
+const FUENTE = "'Poppins','Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 const esc = s => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -59,7 +65,7 @@ function html(c) {
             </td>
           </tr>` : `
           <tr>
-            <td align="center" style="padding:32px 32px 24px 32px;font-size:24px;letter-spacing:.22em;color:${COLOR.texto};font-family:Georgia,'Times New Roman',serif;">
+            <td align="center" style="padding:32px 32px 24px 32px;font-size:24px;letter-spacing:.22em;color:${COLOR.texto};font-family:${FUENTE};">
               ${esc(MARCA.nombre)}
             </td>
           </tr>`;
@@ -81,8 +87,9 @@ function html(c) {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="format-detection" content="telephone=no" />
 <title>${esc(c.headline)}</title>
-<!--[if mso]><style type="text/css">body,table,td,p,a{font-family:Georgia,serif !important;}</style><![endif]-->
+<!--[if mso]><style type="text/css">body,table,td,p,a{font-family:${FUENTE} !important;}</style><![endif]-->
 <style type="text/css">
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,600;1,400&display=swap');
   body{margin:0;padding:0;width:100% !important;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;}
   img{-ms-interpolation-mode:bicubic;}
   a{color:${COLOR.texto};}
@@ -107,20 +114,20 @@ function html(c) {
 ${bloqueLogo}
           <tr>
             <td class="lados" style="padding:0 32px 20px 32px;">
-              <h1 class="titular" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.25;font-weight:normal;color:${COLOR.texto};">
+              <h1 class="titular" style="margin:0;font-family:${FUENTE};font-size:30px;line-height:1.25;font-weight:normal;color:${COLOR.texto};">
                 ${esc(c.headline)}
               </h1>
             </td>
           </tr>
 
           <tr>
-            <td class="lados" style="padding:0 32px 8px 32px;font-family:Georgia,'Times New Roman',serif;">
+            <td class="lados" style="padding:0 32px 8px 32px;font-family:${FUENTE};">
 ${parrafos}
             </td>
           </tr>
 ${bloqueImagen}
           <tr>
-            <td class="lados" style="padding:0 32px 24px 32px;font-family:Georgia,'Times New Roman',serif;">
+            <td class="lados" style="padding:0 32px 24px 32px;font-family:${FUENTE};">
               <p style="margin:0;font-size:16px;line-height:1.65;color:${COLOR.texto};">${esc(c.despedida)}</p>
             </td>
           </tr>
@@ -131,7 +138,7 @@ ${bloqueImagen}
                 <tr>
                   <td align="center" bgcolor="${COLOR.boton}" style="border-radius:4px;">
                     <a href="${esc(c.urlDestino)}" target="_blank"
-                       style="display:inline-block;padding:15px 38px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1;color:${COLOR.botonTexto};text-decoration:none;border-radius:4px;">
+                       style="display:inline-block;padding:15px 38px;font-family:${FUENTE};font-size:16px;line-height:1;color:${COLOR.botonTexto};text-decoration:none;border-radius:4px;">
                       ${esc(c.ctaTexto)}
                     </a>
                   </td>
@@ -142,7 +149,7 @@ ${bloqueImagen}
 
           <tr>
             <td class="lados" align="center" style="padding:0 32px 36px 32px;">
-              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:16px;font-style:italic;color:${COLOR.suave};">
+              <p style="margin:0;font-family:${FUENTE};font-size:16px;font-style:italic;color:${COLOR.suave};">
                 ${esc(MARCA.firma)}
               </p>
             </td>

@@ -14,7 +14,8 @@
     "metricas": "node metricas.js",
     "competencia": "node ingesta-competencia.js",
     "tono": "node destilar-tono.js",
-    "rendimiento": "node rendimiento.js"
+    "rendimiento": "node rendimiento.js",
+    "audiencias": "node sync-audiencias.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.71.0",
