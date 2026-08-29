@@ -213,7 +213,25 @@ async function armarHtml(correo) {
 
   const v = variantes.find(x => x.id === elegida);
   if (!v) {
-    log(`  ${correo.asunto}: falta indicar cuál de las variantes (A, B o C) querés. La dejo como está.`);
+    // Sin saber qué imagen usar no se puede armar el correo. Se devuelve a la
+    // columna de validar imagen en vez de dejarla parada en silencio: así se
+    // ve en el tablero que falta algo, sin tener que mirar los registros.
+    const motivo = variantes.length
+      ? `Falta elegir la variante: escribí A, B o C en "Variante elegida" y volvé a mover la tarjeta.`
+      : `Todavía no hay imágenes generadas para este correo.`;
+    log(`  ${correo.asunto}: ${motivo}`);
+    if (!DRY) {
+      await updatePage(correo.id, {
+        'Status': N.sel(variantes.length ? S.VALIDAR_IMAGEN : S.CREAR_IMAGEN),
+      });
+      await bloques(correo.id, [{
+        object: 'block', type: 'callout',
+        callout: {
+          icon: { type: 'emoji', emoji: '⚠️' },
+          rich_text: [{ text: { content: motivo } }],
+        },
+      }]);
+    }
     return;
   }
 
@@ -318,7 +336,20 @@ async function rehacerTexto(correo) {
     return;
   }
   if (!correo.feedbackTexto) {
-    log(`  ${correo.asunto}: pusiste "rehacer texto" pero no escribiste qué corregir. Lo dejo como está.`);
+    // Igual que con la imagen: sin la corrección escrita no hay nada que hacer,
+    // así que vuelve a la columna de validar con un aviso a la vista.
+    const motivo = 'Escribí en "Feedback texto" qué querés corregir y volvé a mover la tarjeta a Rehacer texto.';
+    log(`  ${correo.asunto}: ${motivo}`);
+    if (!DRY) {
+      await updatePage(correo.id, { 'Status': N.sel(S.BORRADOR) });
+      await bloques(correo.id, [{
+        object: 'block', type: 'callout',
+        callout: {
+          icon: { type: 'emoji', emoji: '⚠️' },
+          rich_text: [{ text: { content: motivo } }],
+        },
+      }]);
+    }
     return;
   }
 
