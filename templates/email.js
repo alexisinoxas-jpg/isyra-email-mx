@@ -9,9 +9,10 @@ const { MARCA, IMAGEN } = require('../config');
  * Construida con tablas y estilos en línea porque Outlook (que sigue usando el
  * motor de Word) ignora flexbox, grid y casi todo el CSS de <head>.
  *
- * Sobre la imagen: un 9:16 a 600px de ancho mide 1066px de alto, tres pantallas
- * de celular solo de foto. Se renderiza a 440px (≈780px de alto). El archivo
- * original sigue siendo 9:16 exacto para que sirva también en historias.
+ * La imagen va de borde a borde (600px). Al ser 9:16 eso son ~1066px de alto:
+ * ocupa varias pantallas de celular y empuja el botón hacia abajo, pero se ve
+ * potente y es lo que se pidió. El archivo original es 9:16 exacto, así que
+ * sirve igual para historias y reels.
  */
 
 const ANCHO = 600;
@@ -72,10 +73,10 @@ function html(c) {
 
   const bloqueImagen = c.imagenUrl ? `
           <tr>
-            <td align="center" style="padding:8px 32px 28px 32px;">
+            <td align="center" style="padding:8px 0 28px 0;">
               <a href="${esc(c.urlDestino)}" target="_blank" style="text-decoration:none;">
                 <img src="${esc(c.imagenUrl)}" width="${anchoImagen}" alt="${esc(c.altImagen || c.headline)}"
-                     style="display:block;border:0;width:${anchoImagen}px;max-width:100%;height:auto;border-radius:6px;">
+                     style="display:block;border:0;width:100%;max-width:${anchoImagen}px;height:auto;">
               </a>
             </td>
           </tr>` : '';

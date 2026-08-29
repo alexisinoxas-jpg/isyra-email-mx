@@ -84,7 +84,7 @@ const IMAGEN = {
   modelo: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2',
   size: '1152x2048',         // 9:16 exacto (lados múltiplos de 16)
   calidad: process.env.IMAGE_QUALITY || 'medium',
-  anchoEnEmail: 440,         // px: un 9:16 a 600px sería una foto de 1066px de alto
+  anchoEnEmail: 600,         // px: de borde a borde del correo
 };
 
 // ---------------------------------------------------------------------------
