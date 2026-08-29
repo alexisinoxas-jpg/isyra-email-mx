@@ -13,6 +13,9 @@ on:
         description: 'Solo mirar, sin hacer cambios'
         type: boolean
         default: false
+  # Permite dispararlo desde fuera de GitHub — lo usa el botón de Notion.
+  repository_dispatch:
+    types: [robot]
 
 concurrency:
   group: robot

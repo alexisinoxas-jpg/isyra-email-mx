@@ -20,6 +20,9 @@ on:
         required: true
         default: metricas
         options: [metricas, competencia, quincena, aprendizaje]
+  # Disparo externo (botones de Notion): el tipo de evento nombra la tarea.
+  repository_dispatch:
+    types: [metricas, competencia, quincena, aprendizaje]
 
 concurrency:
   group: tareas
@@ -48,7 +51,8 @@ jobs:
             "0 14 * * 0")   echo "script=plan-quincena.js"       >> $GITHUB_OUTPUT ;;
             "30 14 1 * *")  echo "script=destilar-tono.js"       >> $GITHUB_OUTPUT ;;
             *)
-              case "${{ inputs.tarea }}" in
+              # Sin cron: viene del botón de Notion (action) o del menú (inputs)
+              case "${{ github.event.action || inputs.tarea }}" in
                 metricas)     echo "script=metricas.js"            >> $GITHUB_OUTPUT ;;
                 competencia)  echo "script=ingesta-competencia.js" >> $GITHUB_OUTPUT ;;
                 quincena)     echo "script=plan-quincena.js"       >> $GITHUB_OUTPUT ;;
