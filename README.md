@@ -107,6 +107,9 @@ la tengas apagada.
 | Planificar la próxima quincena | domingos, 08:00 |
 | Volver a destilar tono y métricas | día 1 de cada mes, 08:30 |
 
+**Botón en Notion:** hay una guía paso a paso en [BOTON-NOTION.md](BOTON-NOTION.md) para
+poner un botón que dispare el robot al instante (Notion → Make → GitHub).
+
 **Para forzar algo sin esperar:** entrá al repositorio en GitHub → pestaña
 **Actions** → elegí *Robot* o *Tareas programadas* → botón **Run workflow**.
 Funciona igual desde el celular.
