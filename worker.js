@@ -389,7 +389,7 @@ ${correo.texto}
 LO QUE HAY QUE CORREGIR:
 ${correo.feedbackTexto}
 
-${learnings.bloque('tono', 'copy')}
+${learnings.bloque('tono', 'rendimiento', 'copy')}
 
 Mantené la estructura de redacción asignada y el objetivo. Cambiá lo que haga falta para atender la corrección.`,
     maxTokens: 8000,

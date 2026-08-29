@@ -12,6 +12,7 @@ on:
     - cron: '0 15 * * *'    # 09:00 CDMX · bajar métricas de Klaviyo
     - cron: '0 14 * * 0'    # 08:00 CDMX domingo · planificar la quincena
     - cron: '30 14 1 * *'   # 08:30 CDMX día 1 · volver a destilar el tono
+    - cron: '0 16 * * 1'    # 10:00 CDMX lunes · qué funcionó de lo nuestro
   workflow_dispatch:
     inputs:
       tarea:
@@ -19,10 +20,10 @@ on:
         type: choice
         required: true
         default: metricas
-        options: [metricas, competencia, quincena, aprendizaje]
+        options: [metricas, competencia, quincena, aprendizaje, rendimiento]
   # Disparo externo (botones de Notion): el tipo de evento nombra la tarea.
   repository_dispatch:
-    types: [metricas, competencia, quincena, aprendizaje]
+    types: [metricas, competencia, quincena, aprendizaje, rendimiento]
 
 concurrency:
   group: tareas
@@ -50,6 +51,7 @@ jobs:
             "0 15 * * *")   echo "script=metricas.js"            >> $GITHUB_OUTPUT ;;
             "0 14 * * 0")   echo "script=plan-quincena.js"       >> $GITHUB_OUTPUT ;;
             "30 14 1 * *")  echo "script=destilar-tono.js"       >> $GITHUB_OUTPUT ;;
+            "0 16 * * 1")   echo "script=rendimiento.js"        >> $GITHUB_OUTPUT ;;
             *)
               # Sin cron: viene del botón de Notion (action) o del menú (inputs)
               case "${{ github.event.action || inputs.tarea }}" in
@@ -57,6 +59,7 @@ jobs:
                 competencia)  echo "script=ingesta-competencia.js" >> $GITHUB_OUTPUT ;;
                 quincena)     echo "script=plan-quincena.js"       >> $GITHUB_OUTPUT ;;
                 aprendizaje)  echo "script=destilar-tono.js"       >> $GITHUB_OUTPUT ;;
+                rendimiento)  echo "script=rendimiento.js"        >> $GITHUB_OUTPUT ;;
               esac ;;
           esac
 

@@ -13,7 +13,8 @@
     "worker": "node worker.js",
     "metricas": "node metricas.js",
     "competencia": "node ingesta-competencia.js",
-    "tono": "node destilar-tono.js"
+    "tono": "node destilar-tono.js",
+    "rendimiento": "node rendimiento.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.71.0",

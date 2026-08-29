@@ -181,7 +181,7 @@ async function main() {
   log(`  estructuras asignadas:    ${diasConEstructura.map(d => d.estructura.id).join(', ')}\n`);
 
   await learnings.sincronizar();
-  const aprendizajes = learnings.bloque('tono', 'metricas', 'copy');
+  const aprendizajes = learnings.bloque('tono', 'metricas', 'rendimiento', 'copy');
   log(aprendizajes ? `  aprendizajes cargados (${aprendizajes.length} caracteres)` : '  sin aprendizajes todavía (primera corrida)');
 
   log('\nEscribiendo... (esto tarda unos minutos)\n');
