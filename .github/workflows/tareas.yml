@@ -1,0 +1,80 @@
+name: Tareas programadas
+
+# Las tareas que no son el robot. Todas en un solo archivo para no repetir
+# quince veces la lista de credenciales.
+#
+# Los horarios van en UTC. Ciudad de México es UTC-6 todo el año (México ya no
+# cambia la hora), así que hay que sumarle 6 a la hora local.
+
+on:
+  schedule:
+    - cron: '0 13 * * *'    # 07:00 CDMX · leer el buzón de la competencia
+    - cron: '0 15 * * *'    # 09:00 CDMX · bajar métricas de Klaviyo
+    - cron: '0 14 * * 0'    # 08:00 CDMX domingo · planificar la quincena
+    - cron: '30 14 1 * *'   # 08:30 CDMX día 1 · volver a destilar el tono
+  workflow_dispatch:
+    inputs:
+      tarea:
+        description: '¿Qué querés correr ahora?'
+        type: choice
+        required: true
+        default: metricas
+        options: [metricas, competencia, quincena, aprendizaje]
+
+concurrency:
+  group: tareas
+  cancel-in-progress: false
+
+jobs:
+  tarea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci --omit=dev
+
+      - name: Decidir qué toca
+        id: cual
+        run: |
+          case "${{ github.event.schedule }}" in
+            "0 13 * * *")   echo "script=ingesta-competencia.js" >> $GITHUB_OUTPUT ;;
+            "0 15 * * *")   echo "script=metricas.js"            >> $GITHUB_OUTPUT ;;
+            "0 14 * * 0")   echo "script=plan-quincena.js"       >> $GITHUB_OUTPUT ;;
+            "30 14 1 * *")  echo "script=destilar-tono.js"       >> $GITHUB_OUTPUT ;;
+            *)
+              case "${{ inputs.tarea }}" in
+                metricas)     echo "script=metricas.js"            >> $GITHUB_OUTPUT ;;
+                competencia)  echo "script=ingesta-competencia.js" >> $GITHUB_OUTPUT ;;
+                quincena)     echo "script=plan-quincena.js"       >> $GITHUB_OUTPUT ;;
+                aprendizaje)  echo "script=destilar-tono.js"       >> $GITHUB_OUTPUT ;;
+              esac ;;
+          esac
+
+      - name: Ejecutar ${{ steps.cual.outputs.script }}
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DB_EMAILS: ${{ secrets.NOTION_DB_EMAILS }}
+          NOTION_DB_COMPETENCIA: ${{ secrets.NOTION_DB_COMPETENCIA }}
+          NOTION_DB_FECHAS: ${{ secrets.NOTION_DB_FECHAS }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          KLAVIYO_API_KEY: ${{ secrets.KLAVIYO_API_KEY }}
+          KLAVIYO_LIST_ID: ${{ secrets.KLAVIYO_LIST_ID }}
+          KLAVIYO_CONVERSION_METRIC_ID: ${{ secrets.KLAVIYO_CONVERSION_METRIC_ID }}
+          KLAVIYO_FROM_EMAIL: ${{ secrets.KLAVIYO_FROM_EMAIL }}
+          ISYRA_LOGO_URL: ${{ secrets.ISYRA_LOGO_URL }}
+          SHOPIFY_MX_DOMAIN: ${{ secrets.SHOPIFY_MX_DOMAIN }}
+          SHOPIFY_MX_TOKEN: ${{ secrets.SHOPIFY_MX_TOKEN }}
+          GOOGLE_DRIVE_OAUTH_KEY: ${{ secrets.GOOGLE_DRIVE_OAUTH_KEY }}
+          GOOGLE_DRIVE_OAUTH_SECRET: ${{ secrets.GOOGLE_DRIVE_OAUTH_SECRET }}
+          GOOGLE_DRIVE_REFRESH_TOKEN: ${{ secrets.GOOGLE_DRIVE_REFRESH_TOKEN }}
+          DRIVE_FOLDER_EMAIL_MX: ${{ secrets.DRIVE_FOLDER_EMAIL_MX }}
+          GMAIL_COMPETENCIA_ADDRESS: ${{ secrets.GMAIL_COMPETENCIA_ADDRESS }}
+          GMAIL_COMPETENCIA_APP_PASSWORD: ${{ secrets.GMAIL_COMPETENCIA_APP_PASSWORD }}
+        run: node ${{ steps.cual.outputs.script }}

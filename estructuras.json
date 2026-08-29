@@ -1,0 +1,147 @@
+{
+  "_comentario": "Catálogo de formas de redactar. El generador rota obligatoriamente: no puede repetir una estructura hasta agotar la lista. Las IDEAS sí se pueden repetir; la ESTRUCTURA y la apertura, nunca.",
+  "Contenido de valor": [
+    {
+      "id": "mito-realidad",
+      "nombre": "Mito vs realidad",
+      "forma": "Abre con una creencia común y falsa sobre el cabello. La desarma con evidencia y explica qué pasa de verdad.",
+      "apertura": "Enunciar el mito tal cual lo dice la gente, sin comillas ni preámbulo.",
+      "prohibido": "Terminar en venta dura. Máximo una mención suave al producto al final."
+    },
+    {
+      "id": "historia-clienta",
+      "nombre": "Historia de una clienta",
+      "forma": "Relato en tercera persona de un caso real: cómo estaba, qué probó, qué cambió. Con nombre y contexto concretos.",
+      "apertura": "Entrar directo a la escena, sin presentar a la persona primero.",
+      "prohibido": "Prometer resultados garantizados o dar cifras de recuperación inventadas."
+    },
+    {
+      "id": "errores-comunes",
+      "nombre": "Los errores que casi todas cometen",
+      "forma": "Lista de 3 a 5 errores concretos, cada uno con el porqué y qué hacer en su lugar.",
+      "apertura": "Nombrar el error más contraintuitivo de la lista, de entrada.",
+      "prohibido": "Culpar o hacer sentir mal a la lectora. El tono es cómplice, no de regaño."
+    },
+    {
+      "id": "pregunta-frecuente",
+      "nombre": "La pregunta que más nos hacen",
+      "forma": "Toma una duda real de clientas y la responde a fondo, con matices, incluyendo cuándo la respuesta es 'depende'.",
+      "apertura": "La pregunta textual, como la escribiría una clienta por WhatsApp.",
+      "prohibido": "Responder de forma genérica. Si no hay matiz, no es esta estructura."
+    },
+    {
+      "id": "detras-camara",
+      "nombre": "Detrás de cámara",
+      "forma": "Muestra cómo se hace, se elige o se prueba algo dentro de ISYRA. Transparencia de marca.",
+      "apertura": "Un detalle concreto del proceso que nadie esperaría.",
+      "prohibido": "Autobombo. Se cuenta el proceso, no lo maravillosos que somos."
+    },
+    {
+      "id": "mini-guia",
+      "nombre": "Mini guía paso a paso",
+      "forma": "Una rutina o técnica explicada en pasos numerados, ejecutable hoy mismo.",
+      "apertura": "El resultado que se consigue al final, en una línea.",
+      "prohibido": "Pasos vagos tipo 'cuida tu cabello'. Cada paso debe ser una acción concreta."
+    },
+    {
+      "id": "comparacion-honesta",
+      "nombre": "Esto sí, esto no",
+      "forma": "Dos columnas conceptuales: lo que funciona y lo que no, con el criterio para distinguirlos.",
+      "apertura": "El par más sorprendente de la comparación.",
+      "prohibido": "Atacar marcas o productos de la competencia por nombre."
+    },
+    {
+      "id": "carta-sofia",
+      "nombre": "Carta personal de Sofía",
+      "forma": "Primera persona, íntima, sin estructura de artículo. Una reflexión o algo que le pasó.",
+      "apertura": "Una frase corta y personal, casi como pensar en voz alta.",
+      "prohibido": "Sonar a copy. Esta es la única estructura donde el texto puede divagar un poco."
+    },
+    {
+      "id": "dato-sorprendente",
+      "nombre": "El dato que cambia todo",
+      "forma": "Un dato concreto y verificable sobre cabello o hábitos, y qué implica para la lectora.",
+      "apertura": "El dato solo, en una línea, sin contexto previo.",
+      "prohibido": "Inventar estudios o citar fuentes que no existen. Si no hay fuente real, cambiar de estructura."
+    },
+    {
+      "id": "habito-diario",
+      "nombre": "El gesto de cada noche",
+      "forma": "Un micro-hábito diario, por qué importa más de lo que parece y cómo sostenerlo.",
+      "apertura": "El momento del día, descrito como una escena.",
+      "prohibido": "Listas. Esta estructura es de prosa continua."
+    },
+    {
+      "id": "respuesta-comentario",
+      "nombre": "Respondiendo un comentario",
+      "forma": "Toma un comentario real de redes (elogio, duda o crítica) y responde en abierto.",
+      "apertura": "El comentario citado, tal cual.",
+      "prohibido": "Inventar comentarios elogiosos. Si es crítica, responder de verdad, no a la defensiva."
+    },
+    {
+      "id": "linea-tiempo",
+      "nombre": "Qué esperar semana a semana",
+      "forma": "Expectativas realistas por tramos de tiempo: semana 1, 2, 4, 8. Incluye lo que NO va a pasar.",
+      "apertura": "El plazo en el que la mayoría se rinde, y por qué se rinde ahí.",
+      "prohibido": "Prometer plazos de resultados. Se habla de proceso, no de garantías."
+    }
+  ],
+  "Venta directa": [
+    {
+      "id": "oferta-directa",
+      "nombre": "Oferta directa",
+      "forma": "Producto, beneficio principal, precio y llamado. Sin rodeos.",
+      "apertura": "El beneficio concreto, no el nombre del producto.",
+      "prohibido": "Rellenar con contenido educativo. Esta es venta limpia y corta."
+    },
+    {
+      "id": "escasez-real",
+      "nombre": "Escasez real",
+      "forma": "Stock limitado o fecha de cierre, siempre verdaderos.",
+      "apertura": "El límite concreto: cuántas quedan o hasta cuándo.",
+      "prohibido": "Inventar escasez. Si no hay límite real, no se usa esta estructura."
+    },
+    {
+      "id": "bundle",
+      "nombre": "El combo que tiene sentido",
+      "forma": "Dos o tres productos juntos, explicando por qué funcionan mejor combinados.",
+      "apertura": "El problema que solo se resuelve usando los dos juntos.",
+      "prohibido": "Juntar productos sin relación solo para subir el ticket."
+    },
+    {
+      "id": "prueba-social",
+      "nombre": "Lo que dicen las clientas",
+      "forma": "Volumen de testimonios reales, con nombre y detalle, cerrando en compra.",
+      "apertura": "El número: cuántas mujeres ya lo usan.",
+      "prohibido": "Fabricar reseñas. Solo testimonios reales."
+    },
+    {
+      "id": "objecion",
+      "nombre": "La objeción de frente",
+      "forma": "Nombra la razón principal por la que no compran y la responde de verdad.",
+      "apertura": "La objeción dicha con las palabras de la clienta.",
+      "prohibido": "Responder con marketing. La respuesta tiene que ser honesta, incluso si concede algo."
+    },
+    {
+      "id": "comparacion-precio",
+      "nombre": "Lo que cuesta de verdad",
+      "forma": "Contextualiza el precio: costo por día, o comparado con lo que ya gasta en algo equivalente.",
+      "apertura": "El costo por día o por uso.",
+      "prohibido": "Comparar con precios de competidores con nombre propio."
+    },
+    {
+      "id": "urgencia-fecha",
+      "nombre": "Urgencia por fecha",
+      "forma": "Ata la compra a una efeméride real: envíos, regalo, temporada.",
+      "apertura": "La fecha límite y la consecuencia concreta de pasarse.",
+      "prohibido": "Usar esta estructura sin una efeméride real en el calendario."
+    },
+    {
+      "id": "reactivacion",
+      "nombre": "Te extrañamos",
+      "forma": "Dirigido a quien compró antes y no volvió. Reconoce el tiempo pasado y da una razón para volver.",
+      "apertura": "El tiempo transcurrido, sin reproche.",
+      "prohibido": "Culpabilizar o sonar desesperado."
+    }
+  ]
+}

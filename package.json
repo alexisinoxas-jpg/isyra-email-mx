@@ -1,0 +1,26 @@
+{
+  "name": "isyra-email-mx",
+  "version": "1.0.0",
+  "description": "Sistema de campañas de email marketing para ISYRA México: Notion → imagen 9:16 → HTML → Klaviyo",
+  "private": true,
+  "main": "worker.js",
+  "scripts": {
+    "setup": "node setup-notion.js",
+    "fechas": "node seed-fechas.js",
+    "doctor": "node doctor.js",
+    "plan": "node plan-quincena.js",
+    "plan:prueba": "node plan-quincena.js --dry-run",
+    "worker": "node worker.js",
+    "metricas": "node metricas.js",
+    "competencia": "node ingesta-competencia.js",
+    "tono": "node destilar-tono.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.71.0",
+    "imapflow": "^1.7.6",
+    "mailparser": "^3.9.17"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

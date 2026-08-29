@@ -1,0 +1,54 @@
+name: Robot
+
+# Revisa Notion y actúa según el Status de cada correo.
+# Corre cada 15 minutos, y también se puede lanzar a mano desde la pestaña
+# Actions con el botón "Run workflow" (sirve desde el celular).
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Solo mirar, sin hacer cambios'
+        type: boolean
+        default: false
+
+concurrency:
+  group: robot
+  cancel-in-progress: false
+
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci --omit=dev
+
+      - name: Revisar y procesar
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DB_EMAILS: ${{ secrets.NOTION_DB_EMAILS }}
+          NOTION_DB_COMPETENCIA: ${{ secrets.NOTION_DB_COMPETENCIA }}
+          NOTION_DB_FECHAS: ${{ secrets.NOTION_DB_FECHAS }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          KLAVIYO_API_KEY: ${{ secrets.KLAVIYO_API_KEY }}
+          KLAVIYO_LIST_ID: ${{ secrets.KLAVIYO_LIST_ID }}
+          KLAVIYO_CONVERSION_METRIC_ID: ${{ secrets.KLAVIYO_CONVERSION_METRIC_ID }}
+          KLAVIYO_FROM_EMAIL: ${{ secrets.KLAVIYO_FROM_EMAIL }}
+          ISYRA_LOGO_URL: ${{ secrets.ISYRA_LOGO_URL }}
+          SHOPIFY_MX_DOMAIN: ${{ secrets.SHOPIFY_MX_DOMAIN }}
+          SHOPIFY_MX_TOKEN: ${{ secrets.SHOPIFY_MX_TOKEN }}
+          GOOGLE_DRIVE_OAUTH_KEY: ${{ secrets.GOOGLE_DRIVE_OAUTH_KEY }}
+          GOOGLE_DRIVE_OAUTH_SECRET: ${{ secrets.GOOGLE_DRIVE_OAUTH_SECRET }}
+          GOOGLE_DRIVE_REFRESH_TOKEN: ${{ secrets.GOOGLE_DRIVE_REFRESH_TOKEN }}
+          DRIVE_FOLDER_EMAIL_MX: ${{ secrets.DRIVE_FOLDER_EMAIL_MX }}
+        run: node worker.js ${{ inputs.dry_run && '--dry-run' || '' }}

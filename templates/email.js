@@ -1,0 +1,195 @@
+const { MARCA, IMAGEN } = require('../config');
+
+/**
+ * Plantilla HTML del correo.
+ *
+ * Estructura pedida, en este orden:
+ *   logo → headline → texto → imagen 9:16 clicable → despedida → botón CTA → firma
+ *
+ * Construida con tablas y estilos en línea porque Outlook (que sigue usando el
+ * motor de Word) ignora flexbox, grid y casi todo el CSS de <head>.
+ *
+ * Sobre la imagen: un 9:16 a 600px de ancho mide 1066px de alto, tres pantallas
+ * de celular solo de foto. Se renderiza a 440px (≈780px de alto). El archivo
+ * original sigue siendo 9:16 exacto para que sirva también en historias.
+ */
+
+const ANCHO = 600;
+
+const COLOR = {
+  fondo: '#F4F1EA',
+  papel: '#FFFFFF',
+  texto: '#2E2A26',
+  suave: '#6B635B',
+  boton: '#2E2A26',
+  botonTexto: '#FFFFFF',
+  borde: '#E5DFD5',
+};
+
+const esc = s => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * @param {object} c
+ * @param {string} c.headline
+ * @param {string[]} c.cuerpo       párrafos
+ * @param {string} c.despedida
+ * @param {string} c.ctaTexto
+ * @param {string} c.urlDestino
+ * @param {string} c.imagenUrl      URL del CDN de Klaviyo
+ * @param {string} c.altImagen
+ * @param {string} [c.preheader]    sub-asunto
+ * @param {string} [c.logoUrl]
+ */
+function html(c) {
+  const logo = c.logoUrl || MARCA.logoUrl;
+  const anchoImagen = c.anchoImagen || IMAGEN.anchoEnEmail;
+
+  const parrafos = (c.cuerpo || [])
+    .filter(p => String(p).trim())
+    .map(p => `
+              <p style="margin:0 0 18px 0;font-size:16px;line-height:1.65;color:${COLOR.texto};">${esc(p)}</p>`)
+    .join('');
+
+  const bloqueLogo = logo ? `
+          <tr>
+            <td align="center" style="padding:32px 32px 24px 32px;">
+              <img src="${esc(logo)}" width="120" alt="${esc(MARCA.nombre)}"
+                   style="display:block;border:0;width:120px;max-width:40%;height:auto;">
+            </td>
+          </tr>` : `
+          <tr>
+            <td align="center" style="padding:32px 32px 24px 32px;font-size:24px;letter-spacing:.22em;color:${COLOR.texto};font-family:Georgia,'Times New Roman',serif;">
+              ${esc(MARCA.nombre)}
+            </td>
+          </tr>`;
+
+  const bloqueImagen = c.imagenUrl ? `
+          <tr>
+            <td align="center" style="padding:8px 32px 28px 32px;">
+              <a href="${esc(c.urlDestino)}" target="_blank" style="text-decoration:none;">
+                <img src="${esc(c.imagenUrl)}" width="${anchoImagen}" alt="${esc(c.altImagen || c.headline)}"
+                     style="display:block;border:0;width:${anchoImagen}px;max-width:100%;height:auto;border-radius:6px;">
+              </a>
+            </td>
+          </tr>` : '';
+
+  return `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es-MX">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="format-detection" content="telephone=no" />
+<title>${esc(c.headline)}</title>
+<!--[if mso]><style type="text/css">body,table,td,p,a{font-family:Georgia,serif !important;}</style><![endif]-->
+<style type="text/css">
+  body{margin:0;padding:0;width:100% !important;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;}
+  img{-ms-interpolation-mode:bicubic;}
+  a{color:${COLOR.texto};}
+  @media only screen and (max-width:620px){
+    .contenedor{width:100% !important;}
+    .lados{padding-left:22px !important;padding-right:22px !important;}
+    .titular{font-size:26px !important;}
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:${COLOR.fondo};">
+
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${COLOR.fondo};">${esc(c.preheader || '')}</div>
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${COLOR.fondo};">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+
+      <table role="presentation" class="contenedor" width="${ANCHO}" cellpadding="0" cellspacing="0" border="0"
+             style="width:${ANCHO}px;max-width:${ANCHO}px;background-color:${COLOR.papel};border-radius:10px;overflow:hidden;">
+${bloqueLogo}
+          <tr>
+            <td class="lados" style="padding:0 32px 20px 32px;">
+              <h1 class="titular" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.25;font-weight:normal;color:${COLOR.texto};">
+                ${esc(c.headline)}
+              </h1>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="lados" style="padding:0 32px 8px 32px;font-family:Georgia,'Times New Roman',serif;">
+${parrafos}
+            </td>
+          </tr>
+${bloqueImagen}
+          <tr>
+            <td class="lados" style="padding:0 32px 24px 32px;font-family:Georgia,'Times New Roman',serif;">
+              <p style="margin:0;font-size:16px;line-height:1.65;color:${COLOR.texto};">${esc(c.despedida)}</p>
+            </td>
+          </tr>
+
+          <tr>
+            <td align="center" style="padding:0 32px 30px 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" bgcolor="${COLOR.boton}" style="border-radius:4px;">
+                    <a href="${esc(c.urlDestino)}" target="_blank"
+                       style="display:inline-block;padding:15px 38px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1;color:${COLOR.botonTexto};text-decoration:none;border-radius:4px;">
+                      ${esc(c.ctaTexto)}
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="lados" align="center" style="padding:0 32px 36px 32px;">
+              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:16px;font-style:italic;color:${COLOR.suave};">
+                ${esc(MARCA.firma)}
+              </p>
+            </td>
+          </tr>
+      </table>
+
+      <table role="presentation" class="contenedor" width="${ANCHO}" cellpadding="0" cellspacing="0" border="0" style="width:${ANCHO}px;max-width:${ANCHO}px;">
+        <tr>
+          <td class="lados" align="center" style="padding:22px 32px 8px 32px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:${COLOR.suave};">
+            ${esc(MARCA.nombre)} · ${esc(MARCA.mercado)}<br />
+            Recibes este correo porque te suscribiste en nuestra tienda.<br />
+            <a href="{% unsubscribe %}" style="color:${COLOR.suave};text-decoration:underline;">Darme de baja</a>
+            &nbsp;·&nbsp;
+            <a href="{% manage_preferences %}" style="color:${COLOR.suave};text-decoration:underline;">Preferencias</a>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:0 32px 30px 32px;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:${COLOR.borde};">
+            {{ organization.full_address }}
+          </td>
+        </tr>
+      </table>
+
+    </td>
+  </tr>
+</table>
+</body>
+</html>`;
+}
+
+/** Versión de texto plano — Klaviyo la pide y mejora la entregabilidad. */
+function texto(c) {
+  return [
+    c.headline,
+    '',
+    ...(c.cuerpo || []),
+    '',
+    c.despedida,
+    '',
+    `${c.ctaTexto}: ${c.urlDestino}`,
+    '',
+    MARCA.firma,
+    '',
+    '---',
+    `${MARCA.nombre} · ${MARCA.mercado}`,
+    'Para darte de baja: {% unsubscribe %}',
+  ].join('\n');
+}
+
+module.exports = { html, texto, COLOR, ANCHO };
