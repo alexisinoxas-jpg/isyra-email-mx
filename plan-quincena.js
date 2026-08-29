@@ -180,6 +180,13 @@ async function main() {
   const diasConEstructura = asignarEstructuras(dias, historial);
   log(`  estructuras asignadas:    ${diasConEstructura.map(d => d.estructura.id).join(', ')}\n`);
 
+  // Trae de Klaviyo las listas y segmentos nuevos, para poder elegirlos en Notion
+  try {
+    const { execFileSync } = require('child_process');
+    execFileSync(process.execPath, [require('path').join(__dirname, 'sync-audiencias.js')], { stdio: 'ignore' });
+    log('  audiencias de Klaviyo actualizadas en Notion');
+  } catch { log('  (no pude refrescar las audiencias, sigo igual)'); }
+
   await learnings.sincronizar();
   const aprendizajes = learnings.bloque('tono', 'metricas', 'rendimiento', 'copy');
   log(aprendizajes ? `  aprendizajes cargados (${aprendizajes.length} caracteres)` : '  sin aprendizajes todavía (primera corrida)');

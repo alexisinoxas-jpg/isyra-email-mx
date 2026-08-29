@@ -74,9 +74,18 @@ function prompt(ctx, variante) {
     );
   }
 
+  // Por defecto la imagen va sin texto (el titular y la oferta viven en el HTML,
+  // que se puede leer aunque el cliente de correo bloquee las imágenes). Pero si
+  // en el feedback se pide texto explícitamente, la regla se levanta.
+  const pideTexto = /\b(texto|palabra|frase|letra|escrib|título|titular|leyenda|dice|poné|pon)\b/i
+    .test(`${ctx.feedback || ''} ${ctx.ideaImagen || ''}`);
+
   partes.push(
     `\nREGLAS\n` +
-    `- Sin ningún texto, letra, número, logo ni marca de agua dentro de la imagen.\n` +
+    (pideTexto
+      ? `- Si se te pidió texto dentro de la imagen, escribilo en español de México, ` +
+        `correctamente escrito y con buen contraste. Nada más que ese texto.\n`
+      : `- Sin ningún texto, letra, número, logo ni marca de agua dentro de la imagen.\n`) +
     `- Formato vertical 9:16 exacto, composición pensada para pantalla de celular.\n` +
     `- Deja aire en la parte superior e inferior: la imagen se recorta ligeramente en algunos clientes de correo.\n` +
     `- Personas de aspecto latinoamericano, reales, sin retoque de piel exagerado.\n` +

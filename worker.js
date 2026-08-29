@@ -424,6 +424,31 @@ Mantené la estructura de redacción asignada y el objetivo. Cambiá lo que haga
   log(`    → "${S.BORRADOR}" reescrito`);
 }
 
+// --- paso: mantener la fecha en línea con Notion ----------------------------
+
+/**
+ * Si movés la fecha de un correo que ya está subido a Klaviyo, la campaña
+ * seguiría apuntando al día viejo. Esto la reprograma sola.
+ * Es lo que permite reordenar el calendario cuando el trabajo humano se atrasa.
+ */
+async function sincronizarFecha(correo) {
+  if (!correo.idCampana || !correo.fecha) return;
+
+  const enKlaviyo = await klaviyo.fechaDeCampana(correo.idCampana);
+  if (!enKlaviyo) return;
+
+  const normalizar = f => String(f).replace(/\.\d{3}(?=[+-Z])/, '');
+  const deNotion = normalizar(correo.fecha);
+  if (new Date(enKlaviyo).getTime() === new Date(deNotion).getTime()) return;
+
+  log(`  ${correo.asunto}`);
+  log(`    cambiaste la fecha: ${enKlaviyo.slice(0, 16)} → ${deNotion.slice(0, 16)}`);
+  if (DRY) return;
+
+  await klaviyo.reprogramar(correo.idCampana, deNotion);
+  log('    reprogramada en Klaviyo');
+}
+
 // --- paso: ajustar (correcciones que no son ni de texto ni de imagen) -------
 
 /**
@@ -527,6 +552,7 @@ const ACCIONES = [
   { status: S.POR_SUBIR,      fn: subirAKlaviyo },
   { status: S.REHACER_TEXTO,  fn: rehacerTexto },
   { status: S.AJUSTAR,        fn: ajustarCorreo },
+  { status: S.PROGRAMADO,     fn: sincronizarFecha },
 ];
 
 async function main() {
