@@ -1,7 +1,11 @@
 /**
- * Planificador quincenal: genera 14 correos y los deja en Notion para validar.
+ * Planificador: genera una tanda corta de correos y los deja en Notion.
  *
- *   node plan-quincena.js                    → arranca el próximo lunes
+ * Arranca el día siguiente al último correo que ya tengas, así las tandas se
+ * encadenan sin huecos ni solapes. El tipo (venta o valor) sale del día de la
+ * semana, de modo que la alternancia se mantiene aunque generes de a poco.
+ *
+ *   node plan-quincena.js                    → los próximos 3, desde donde quedaste
  *   node plan-quincena.js --dry-run          → no toca Notion, escribe salida/quincena.json
  *   node plan-quincena.js --desde 2026-09-07 → arranca en esa fecha
  *   node plan-quincena.js --dias 7           → solo una semana
@@ -23,17 +27,33 @@ const flag = n => args.includes(n);
 const valor = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
 
 const DRY = flag('--dry-run');
-const DIAS = Number(valor('--dias') || LIMITES.correosPorQuincena);
+const DIAS = Number(valor('--dias') || LIMITES.correosPorTanda);
 
 // --- fechas -----------------------------------------------------------------
 const iso = d => d.toISOString().slice(0, 10);
 const masDias = (d, n) => new Date(d.getTime() + n * 86400000);
 
-function proximoLunes() {
-  const hoy = new Date();
-  const base = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate()));
-  const faltan = (8 - base.getUTCDay()) % 7 || 7;   // siempre el lunes siguiente
-  return masDias(base, faltan);
+const hoyUTC = () => {
+  const h = new Date();
+  return new Date(Date.UTC(h.getUTCFullYear(), h.getUTCMonth(), h.getUTCDate()));
+};
+
+/**
+ * Dónde arrancar: el día siguiente al último correo que ya exista en Notion.
+ * Si ese día ya pasó (porque te atrasaste), arranca mañana. Así las tandas se
+ * encadenan solas y nunca se pisan.
+ */
+async function siguienteFechaLibre() {
+  const manana = masDias(hoyUTC(), 1);
+  if (!DB.emails) return manana;
+
+  const filas = await queryAll(DB.emails, undefined,
+    [{ property: 'Fecha y hora', direction: 'descending' }]);
+  const ultima = filas.map(f => date(f.properties['Fecha y hora'])).filter(Boolean)[0];
+  if (!ultima) return manana;
+
+  const siguiente = masDias(new Date(`${ultima.slice(0, 10)}T00:00:00Z`), 1);
+  return siguiente > manana ? siguiente : manana;
 }
 
 function diasDelPlan(desde, cuantos) {
@@ -160,11 +180,14 @@ async function crearFila(correo, dia, efemeridesPorNombre) {
 
 // --- main -------------------------------------------------------------------
 async function main() {
-  const desde = valor('--desde') ? new Date(`${valor('--desde')}T00:00:00Z`) : proximoLunes();
+  const desde = valor('--desde')
+    ? new Date(`${valor('--desde')}T00:00:00Z`)
+    : await siguienteFechaLibre();
   const dias = diasDelPlan(desde, DIAS);
   const hasta = dias[dias.length - 1].fecha;
 
-  log(`\nPlanificando ${DIAS} correos: ${dias[0].fecha} → ${hasta}`);
+  log(`\nPlanificando ${DIAS} correo(s): ${dias[0].fecha} → ${hasta}`);
+  log(`  reparto: ${dias.map(d => (d.tipo === VENTA ? 'venta' : 'valor')).join(' · ')}`);
   if (DRY) log('MODO PRUEBA: no se va a escribir nada en Notion.\n');
 
   const [efemerides, historial, catalogo] = await Promise.all([
@@ -219,17 +242,17 @@ async function main() {
     return;
   }
 
-  // Protección contra duplicados: la tarea programada corre sola cada 2 semanas
-  // y podría pisar una quincena que ya generaste a mano.
-  const yaExisten = await queryAll(DB.emails, {
-    and: [
-      { property: 'Fecha y hora', date: { on_or_after: dias[0].fecha } },
-      { property: 'Fecha y hora', date: { on_or_before: hasta } },
-    ],
+  // Freno de acumulación: como cada tanda arranca donde terminó la anterior,
+  // las fechas nunca chocan y nada impediría seguir generando indefinidamente.
+  // Si ya tenés una tanda entera esperando que la leas, no se crea otra: el
+  // cuello de botella sos vos, y de nada sirve amontonar borradores.
+  const sinValidar = await queryAll(DB.emails, {
+    property: 'Status', select: { equals: S.BORRADOR },
   });
-  if (yaExisten.length && !flag('--forzar')) {
-    log(`\n! Ya hay ${yaExisten.length} correo(s) entre ${dias[0].fecha} y ${hasta}. No creo nada.`);
-    log('  Si igual querés generarlos, corré de nuevo con --forzar.\n');
+  if (sinValidar.length >= DIAS && !flag('--forzar')) {
+    log(`\n! Ya hay ${sinValidar.length} correo(s) esperando que los valides. No creo más.`);
+    log('  Validalos (o pasalos a "Crear imagen") y volvé a pedir la tanda.');
+    log('  Si igual querés generarlos ahora, agregá --forzar.\n');
     return;
   }
 

@@ -73,7 +73,7 @@ const LIMITES = {
   maxIntentosImagen: 3,      // tras esto el correo pasa a PAUSADO
   maxIntentosTexto: 3,
   variantesPorIntento: 3,    // cuántas imágenes se generan cada vez
-  correosPorQuincena: 14,
+  correosPorTanda: 3,        // en fase de prueba: pocos, con feedback entre medio
   historialAntiRepeticion: 20, // cuántos correos previos mira para no repetirse
 };
 

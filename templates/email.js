@@ -1,4 +1,5 @@
 const { MARCA, IMAGEN } = require('../config');
+const AVISO = require('./aviso-privacidad');
 
 /**
  * Plantilla HTML del correo.
@@ -19,13 +20,14 @@ const ANCHO = 600;
 
 // Sacados de isyra.com.mx: la tienda usa Poppins y #EF4A65 como acento.
 const COLOR = {
-  fondo: '#F4F1EA',
+  fondo: '#FFFFFF',      // todo el correo en blanco
   papel: '#FFFFFF',
   texto: '#2E2A26',
   suave: '#6B635B',
   boton: '#EF4A65',        // el coral de la marca
   botonTexto: '#FFFFFF',
   borde: '#E5DFD5',
+  legal: '#C9C4BC',        // gris claro: legible si lo buscás, invisible si no
 };
 
 // Poppins es una fuente web: Apple Mail y algunos otros la cargan, pero Gmail
@@ -80,6 +82,18 @@ function html(c) {
               </a>
             </td>
           </tr>` : '';
+
+  // Aviso de privacidad y frase de suscripción: al final del todo, en letra
+  // chica y color tenue. Sube la proporción de texto real del correo, que
+  // ayuda a la entregabilidad, sin competir con el mensaje.
+  const bloqueLegal = `
+        <tr>
+          <td class="lados" style="padding:6px 32px 34px 32px;font-family:Arial,Helvetica,sans-serif;font-size:9px;line-height:1.45;color:${COLOR.legal};">
+            <p style="margin:0 0 6px 0;color:${COLOR.legal};">Recibes este correo porque te suscribiste en nuestra tienda.</p>
+            <p style="margin:0 0 4px 0;color:${COLOR.legal};">${esc(AVISO.TITULO)}</p>
+${AVISO.PARRAFOS.map(t => `            <p style="margin:0 0 4px 0;color:${COLOR.legal};">${esc(t)}</p>`).join('\n')}
+          </td>
+        </tr>`;
 
   return `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="es-MX">
@@ -161,17 +175,17 @@ ${bloqueImagen}
         <tr>
           <td class="lados" align="center" style="padding:22px 32px 8px 32px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:${COLOR.suave};">
             ${esc(MARCA.nombre)} · ${esc(MARCA.mercado)}<br />
-            Recibes este correo porque te suscribiste en nuestra tienda.<br />
             <a href="{% unsubscribe %}" style="color:${COLOR.suave};text-decoration:underline;">Darme de baja</a>
             &nbsp;·&nbsp;
             <a href="{% manage_preferences %}" style="color:${COLOR.suave};text-decoration:underline;">Preferencias</a>
           </td>
         </tr>
         <tr>
-          <td align="center" style="padding:0 32px 30px 32px;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:${COLOR.borde};">
+          <td align="center" style="padding:0 32px 18px 32px;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:${COLOR.borde};">
             {{ organization.full_address }}
           </td>
         </tr>
+${bloqueLegal}
       </table>
 
     </td>

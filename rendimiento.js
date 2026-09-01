@@ -165,14 +165,25 @@ Reglas que no podés romper:
 - Si una dimensión no tiene suficiente variedad para comparar, decilo y pasá a la siguiente.
 - No inventes explicaciones psicológicas de por qué algo funciona: quedate en lo que se ve.
 
+**Lo más importante: separá siempre los correos de VENTA DIRECTA de los de
+CONTENIDO DE VALOR.** Son dos trabajos distintos y se miden distinto:
+- En los de venta lo que importa son los clics, las ventas y los ingresos.
+- En los de valor importan las aperturas, los clics y sobre todo que NO generen
+  bajas: su función es sostener la relación para que los de venta funcionen.
+Nunca compares un correo de valor con uno de venta como si compitieran, ni
+saques un promedio mezclando los dos.
+
 Contenido:
-1. Qué se puede afirmar hoy con los datos que hay (y con cuánta confianza).
-2. Qué estructuras de redacción se ven mejor y peor, si es que se ve algo.
-3. Qué estilo de imagen acompaña mejor a los clics, si hay diferencia.
-4. Si el día o la hora muestran algo.
-5. Señales de alerta: cualquier correo con tasa de bajas alta, y qué tenía en común.
-6. Qué habría que probar a propósito en la próxima quincena para salir de dudas
-   (por ejemplo: "faltan correos con estructura X para poder compararla").
+1. Cómo va cada tipo por separado: primero venta directa, después contenido de
+   valor. Para cada uno, qué se puede afirmar hoy y con cuánta confianza.
+2. Si la mezcla actual (4 de venta y 3 de valor por semana) se sostiene con los
+   datos, o si conviene mover la proporción en algún sentido.
+3. Qué estructuras de redacción se ven mejor y peor, dentro de cada tipo.
+4. Qué estilo de imagen acompaña mejor a los clics, si hay diferencia.
+5. Si el día o la hora muestran algo.
+6. Señales de alerta: cualquier correo con tasa de bajas alta, y qué tenía en común.
+7. Qué habría que probar a propósito en la próxima tanda para salir de dudas
+   (por ejemplo: "faltan correos de valor con estructura X para poder compararla").
 
 Terminá con tres recomendaciones concretas para los próximos correos, cada una
 marcada como "sostenido por los datos" o "hipótesis a probar".`,
