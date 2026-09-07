@@ -39,29 +39,55 @@ const hoyUTC = () => {
 };
 
 /**
- * Dónde arrancar: el día siguiente al último correo que ya exista en Notion.
- * Si ese día ya pasó (porque te atrasaste), arranca mañana. Así las tandas se
- * encadenan solas y nunca se pisan.
+ * Qué días ya tienen correo, mirando las dos puntas: Notion y Klaviyo.
+ *
+ * Klaviyo hace falta porque puede haber campañas cargadas a mano que no estén
+ * en Notion; sin mirarlas, se programarían dos correos el mismo día.
  */
-async function siguienteFechaLibre() {
-  const manana = masDias(hoyUTC(), 1);
-  if (!DB.emails) return manana;
+async function diasOcupados() {
+  const hoy = iso(hoyUTC());
+  const ocupados = new Set();
 
-  const filas = await queryAll(DB.emails, undefined,
-    [{ property: 'Fecha y hora', direction: 'descending' }]);
-  const ultima = filas.map(f => date(f.properties['Fecha y hora'])).filter(Boolean)[0];
-  if (!ultima) return manana;
+  if (DB.emails) {
+    const filas = await queryAll(DB.emails);
+    for (const f of filas) {
+      const d = (date(f.properties['Fecha y hora']) || '').slice(0, 10);
+      if (d && d >= hoy) ocupados.add(d);   // lo ya enviado no estorba
+    }
+  }
 
-  const siguiente = masDias(new Date(`${ultima.slice(0, 10)}T00:00:00Z`), 1);
-  return siguiente > manana ? siguiente : manana;
+  try {
+    const campanas = await require('./lib/klaviyo').campanas();
+    for (const c of campanas) {
+      const d = (c.enviada || '').slice(0, 10);
+      if (d && d >= hoy && c.estado !== 'Cancelled') ocupados.add(d);
+    }
+  } catch { /* si Klaviyo no responde, seguimos solo con Notion */ }
+
+  return ocupados;
 }
 
-function diasDelPlan(desde, cuantos) {
+/**
+ * Los próximos días libres a partir de mañana.
+ *
+ * Se buscan HUECOS, no el final de la fila: si hoy es 7 y hay un correo el 13,
+ * la tanda va al 8, 9 y 10 — no al 14. Así no quedan días muertos por el
+ * medio y nunca se pisa un correo ya programado.
+ */
+async function diasDelPlan(cuantos) {
+  const ocupados = await diasOcupados();
   const out = [];
-  for (let i = 0; i < cuantos; i++) {
-    const d = masDias(desde, i);
-    const cfg = PLAN_SEMANAL[d.getUTCDay()];
-    out.push({ fecha: iso(d), tipo: cfg.tipo, hora: cfg.hora });
+  let d = masDias(hoyUTC(), 1);            // nunca hoy: no da tiempo a validarlo
+  let vueltas = 0;
+
+  while (out.length < cuantos && vueltas < 400) {
+    vueltas++;
+    const fecha = iso(d);
+    if (!ocupados.has(fecha)) {
+      const cfg = PLAN_SEMANAL[d.getUTCDay()];
+      out.push({ fecha, tipo: cfg.tipo, hora: cfg.hora });
+    }
+    d = masDias(d, 1);
   }
   return out;
 }
@@ -180,10 +206,18 @@ async function crearFila(correo, dia, efemeridesPorNombre) {
 
 // --- main -------------------------------------------------------------------
 async function main() {
-  const desde = valor('--desde')
-    ? new Date(`${valor('--desde')}T00:00:00Z`)
-    : await siguienteFechaLibre();
-  const dias = diasDelPlan(desde, DIAS);
+  // Con --desde se fuerza el arranque; si no, se buscan los primeros días libres.
+  let dias;
+  if (valor('--desde')) {
+    const base = new Date(`${valor('--desde')}T00:00:00Z`);
+    dias = Array.from({ length: DIAS }, (_, i) => {
+      const d = masDias(base, i);
+      const cfg = PLAN_SEMANAL[d.getUTCDay()];
+      return { fecha: iso(d), tipo: cfg.tipo, hora: cfg.hora };
+    });
+  } else {
+    dias = await diasDelPlan(DIAS);
+  }
   const hasta = dias[dias.length - 1].fecha;
 
   log(`\nPlanificando ${DIAS} correo(s): ${dias[0].fecha} → ${hasta}`);
